@@ -245,7 +245,7 @@ To stop without deleting data: `./scripts/self-host.sh down multi`
 | `AUTH0_DOMAIN` | Prod | Auth0 tenant domain |
 | `AUTH0_AUDIENCE` | Prod | Auth0 API identifier |
 | `OPENCODE_GO_API_KEY` | For AI | OpenCode Go API key for quiz generation and LiVi |
-| `OPENCODE_MODEL` | No | OpenCode Go model ID (default: `kimi-k3`) |
+| `OPENCODE_MODEL` | No | OpenCode Go model ID (default: `deepseek-v4.1-flash`) |
 | `GEMINI_API_KEY` | No | Gemini fallback key (automatic fallback on HTTP 429) |
 | `CORS_ORIGINS` | Yes | Comma-separated allowed origins |
 | `FRONTEND_URL` | Prod | Public frontend URL for OG tags and redirects |

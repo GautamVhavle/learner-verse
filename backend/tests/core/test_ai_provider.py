@@ -25,7 +25,7 @@ async def test_call_chat_completion_uses_opencode_go_chat_completions(monkeypatc
         return real_client(transport=httpx.MockTransport(handler), **kwargs)
 
     monkeypatch.setattr(ai_provider.settings, "OPENCODE_GO_API_KEY", "test-key")
-    monkeypatch.setattr(ai_provider.settings, "OPENCODE_MODEL", "kimi-k3")
+    monkeypatch.setattr(ai_provider.settings, "OPENCODE_MODEL", "deepseek-v4.1-flash")
     monkeypatch.setattr(ai_provider.httpx, "AsyncClient", client_factory)
 
     result = await ai_provider.call_chat_completion(
@@ -38,7 +38,7 @@ async def test_call_chat_completion_uses_opencode_go_chat_completions(monkeypatc
     assert captured["headers"]["x-opencode-session"] == "stable-thread"
     assert captured["headers"]["user-agent"] == "learner-verse/0.1.0"
     assert captured["json"] == {
-        "model": "kimi-k3",
+        "model": "deepseek-v4.1-flash",
         "messages": [{"role": "user", "content": "hello"}],
         "stream": False,
     }

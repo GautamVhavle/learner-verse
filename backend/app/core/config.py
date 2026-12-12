@@ -93,7 +93,7 @@ class Settings(BaseSettings):
 
     # AI / LiVi Chat
     OPENCODE_GO_API_KEY: str = ""
-    OPENCODE_MODEL: str = "kimi-k3"
+    OPENCODE_MODEL: str = "deepseek-v4.1-flash"
     OPENCODE_BASE_URL: str = "https://opencode.ai/inference/go/openai/v1"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
