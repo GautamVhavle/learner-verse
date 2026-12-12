@@ -45,7 +45,7 @@ LearnerVerse is ready only when all of the following are true:
 | Service/repository layering | `backend/app/services/`, `backend/app/repositories/` | Correct foundation for transport-neutral domain operations. |
 | Course/section/lesson CRUD and ownership checks | `course_service.py`, `section_service.py`, `lesson_service.py` | Reusable for course assembly and publishing. |
 | Course JSON import/export | `CourseService.export_course()` and `import_course()` | Useful seed, but the v1 export is not a production/video build specification. |
-| AI provider wrapper | `backend/app/core/openrouter.py` | Can be refactored into per-user provider credentials and structured generation services. |
+| AI provider wrapper | `backend/app/core/ai_provider.py` | Can be refactored into per-user provider credentials and structured generation services. |
 | Local/Supabase storage abstraction | `backend/app/core/storage.py` | Useful interface, but must be extended for large private media, multipart upload, signed access, metadata, and deletion. |
 | Auth0 JWT validation and single-user mode | `backend/app/api/dependencies.py` | Useful identity source, but MCP remote authorization metadata/scopes are absent. |
 | Database-backed status records for two background actions | `organize_service.py`, `playlist_import_task_service.py` | Shows a polling pattern, but not a durable execution system. |
@@ -679,7 +679,7 @@ Implementation tasks:
   - MCP server URL and health/status.
   - OAuth connect/reconnect status.
   - “Create personal MCP token” with name, scopes, expiration, copy-once display, masked token list, last used, rotate, and revoke.
-  - Provider credentials (OpenRouter, TTS, image generation): add/test/replace/delete, masked only, with clear data/cost disclosure.
+  - Provider credentials (OpenCode Go, TTS, image generation): add/test/replace/delete, masked only, with clear data/cost disclosure.
   - Default render settings, default budget, review-before-publish, retention, and allowed local roots guidance.
   - Ready-to-copy IDE configuration examples without embedding secrets.
 - Add authenticated REST endpoints/hooks/components for token and credential management. Re-authenticate or require recent login for sensitive changes.

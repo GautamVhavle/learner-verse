@@ -1,7 +1,7 @@
 """Service for course discussion rooms.
 
 Handles message creation, enrollment checks, creator detection,
-and @MiVi AI responses via OpenRouter.
+and @MiVi AI responses via OpenCode Go.
 """
 
 import logging
@@ -11,7 +11,7 @@ import uuid
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.openrouter import call_chat_completion
+from app.core.ai_provider import call_chat_completion
 from app.models.course import Course
 from app.models.discussion_message import DiscussionMessage
 from app.models.user import User
@@ -178,7 +178,7 @@ class DiscussionService:
             raise HTTPException(status_code=403, detail="Enroll in the course to join discussions.")
 
     async def _generate_mivi_response(self, course_id: uuid.UUID, user_question: str) -> str | None:
-        """Call OpenRouter to generate a MiVi reply."""
+        """Call OpenCode Go to generate a MiVi reply."""
         # Get last few messages for context
         recent = await self.repo.list_messages(course_id, limit=10)
         context_messages = [{"role": "system", "content": MIVI_SYSTEM_PROMPT}]

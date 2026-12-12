@@ -1,4 +1,4 @@
-"""Service for AI-powered course organization using OpenRouter.
+"""Service for AI-powered course organization using OpenCode Go.
 
 Takes all lesson titles from a course and uses AI to group them into
 logical sections with descriptive titles.
@@ -15,8 +15,8 @@ import uuid
 from sqlalchemy import delete, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.ai_provider import call_chat_completion, extract_json_from_response
 from app.core.database import async_session_maker
-from app.core.openrouter import call_chat_completion, extract_json_from_response
 from app.models.lesson import Lesson
 from app.models.section import Section
 from app.repositories.section_repo import SectionRepository
@@ -398,7 +398,7 @@ class OrganizeService:
         request_payload = {
             "max_tokens": max_tokens,
             "temperature": 0,
-            # Gemini-only controls (stripped before OpenRouter call):
+            # Gemini-only controls (stripped before OpenCode Go call):
             "gemini_response_mime_type": "application/json",
             "gemini_thinking_budget": 0,
         }

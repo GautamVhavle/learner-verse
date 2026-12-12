@@ -5,7 +5,7 @@ LearnerVerse (https://learnerverse.xyz) is an AI-powered educational platform th
 
 ## How It Works
 1. **Paste a YouTube URL** - A single video or entire playlist.
-2. **AI Organizes** - The AI engine (powered by OpenRouter) analyzes video titles, descriptions, and metadata to create a logically structured course with sections and lessons.
+2. **AI Organizes** - The AI engine (powered by OpenCode Go) analyzes video titles, descriptions, and metadata to create a logically structured course with sections and lessons.
 3. **Learn & Track** - Watch videos within the platform while tracking progress, completing quizzes, and taking notes.
 4. **Earn Certificates** - Complete all lessons and quizzes to receive a verifiable certificate with a unique shareable link.
 
@@ -27,7 +27,7 @@ LearnerVerse (https://learnerverse.xyz) is an AI-powered educational platform th
 - Inline AI chat available on every lesson page
 - Ask questions about the lesson content
 - Get explanations, summaries, and clarifications
-- Powered by OpenRouter API
+- Powered by OpenCode Go API
 
 ### Progress Tracking
 - Per-lesson completion tracking

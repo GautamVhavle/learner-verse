@@ -23,7 +23,7 @@ https://learnerverse.xyz
 - Frontend: React 19, TypeScript, Tailwind CSS v4, Vite, TanStack Query
 - Backend: FastAPI, SQLAlchemy (async), PostgreSQL
 - Auth: Auth0 (JWT RS256)
-- AI: OpenRouter API
+- AI: OpenCode Go API
 - Deployment: Vercel (frontend), FastAPI Cloud (backend)
 
 ## Source Code

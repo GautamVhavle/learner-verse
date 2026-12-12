@@ -18,7 +18,6 @@ dependencies = [
     "cryptography>=50.0.0",
     "email-validator>=2.3.0",
     "sentry-sdk[fastapi]>=2.0.0",
-    "langchain-openrouter>=0.2.1",
     "razorpay>=2.0.1",
     "dramatiq[redis]>=2.2.0,<3.0.0",
     "redis>=5.0.0,<7.0.0",

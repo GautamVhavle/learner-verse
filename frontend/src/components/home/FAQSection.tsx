@@ -66,7 +66,7 @@ const FAQS: FAQ[] = [
   {
     question: "What tech stack does LearnerVerse use?",
     answer:
-      "The frontend is built with React 19, TypeScript, Tailwind CSS v4, and Vite. The backend uses FastAPI with async SQLAlchemy and PostgreSQL. Auth is handled by Auth0, and AI features are powered by OpenRouter. The whole stack is containerized with Docker.",
+      "The frontend is built with React 19, TypeScript, Tailwind CSS v4, and Vite. The backend uses FastAPI with async SQLAlchemy and PostgreSQL. Auth is handled by Auth0, and AI features are powered by OpenCode Go. The whole stack is containerized with Docker.",
   },
 ];
 

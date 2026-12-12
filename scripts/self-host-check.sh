@@ -140,7 +140,7 @@ else
   warn "single-user mode has no login boundary; expose it only to a trusted user/network"
 fi
 
-if [[ -z "$(value_for OPENROUTER_API_KEY)" && -z "$(value_for GEMINI_API_KEY)" ]]; then
+if [[ -z "$(value_for OPENCODE_GO_API_KEY)" && -z "$(value_for GEMINI_API_KEY)" ]]; then
   warn "no AI provider key is configured; LiVi and AI quiz generation will be unavailable"
 fi
 

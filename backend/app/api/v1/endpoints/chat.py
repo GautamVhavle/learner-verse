@@ -213,7 +213,17 @@ async def stream_inline_chat(
     async def generate():
         try:
             async for chunk in service.stream_response(
-                message, history, data.context_type, data.context_data.model_dump(exclude_none=True)
+                message,
+                history,
+                data.context_type,
+                data.context_data.model_dump(exclude_none=True),
+                session_id=str(
+                    uuid.uuid5(
+                        uuid.NAMESPACE_URL,
+                        f"learner-verse:inline:{user.id}:{data.context_type}:"
+                        f"{data.context_data.lesson_title or ''}",
+                    )
+                ),
             ):
                 yield chunk
         except Exception as exc:

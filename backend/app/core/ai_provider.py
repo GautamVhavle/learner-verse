@@ -1,4 +1,4 @@
-"""Shared OpenRouter API client for AI completions.
+"""Shared OpenCode Go API client for AI completions.
 
 Provides both streaming and non-streaming interfaces to avoid
 duplicating HTTP/auth/error-handling logic across services.
@@ -7,6 +7,7 @@ duplicating HTTP/auth/error-handling logic across services.
 import json
 import logging
 import re
+import uuid
 from collections.abc import AsyncGenerator
 
 import httpx
@@ -22,8 +23,7 @@ POOL_TIMEOUT = 10.0
 
 _HEADERS_BASE = {
     "Content-Type": "application/json",
-    "HTTP-Referer": "https://learner-verse.vercel.app",
-    "X-Title": "Learner Verse",
+    "User-Agent": "learner-verse/0.1.0",
 }
 
 _TIMEOUT = httpx.Timeout(
@@ -46,16 +46,20 @@ RATE_LIMIT_MESSAGE = (
 )
 
 
-def _openrouter_payload_overrides(extra_payload: dict | None) -> dict:
-    """Return payload keys safe to send to OpenRouter."""
+def _primary_payload_overrides(extra_payload: dict | None) -> dict:
+    """Return payload keys safe to send to the primary provider."""
     if not extra_payload:
         return {}
     return {k: v for k, v in extra_payload.items() if not k.startswith("gemini_")}
 
 
-def _build_headers() -> dict[str, str]:
+def _build_headers(session_id: str | None = None) -> dict[str, str]:
     """Build request headers including the current API key."""
-    return {**_HEADERS_BASE, "Authorization": f"Bearer {settings.OPENROUTER_API_KEY}"}
+    return {
+        **_HEADERS_BASE,
+        "Authorization": f"Bearer {settings.OPENCODE_GO_API_KEY}",
+        "x-opencode-session": session_id or str(uuid.uuid4()),
+    }
 
 
 def _normalize_message_content(content: object) -> str:
@@ -246,34 +250,34 @@ async def stream_chat_completions(
     *,
     model: str | None = None,
     extra_payload: dict | None = None,
+    session_id: str | None = None,
 ) -> AsyncGenerator[str, None]:
-    """Stream chat completions from OpenRouter's OpenAI-compatible API.
+    """Stream chat completions from OpenCode Go's OpenAI-compatible API.
 
     Yields text chunks as they arrive. On error, yields a user-friendly
     error message instead of raising (safe for SSE consumers).
     """
-    if not settings.OPENROUTER_API_KEY:
-        yield "LiVi is not configured. Please set the OPENROUTER_API_KEY."
+    if not settings.OPENCODE_GO_API_KEY:
+        yield "LiVi is not configured. Please set the OPENCODE_GO_API_KEY."
         return
 
     payload: dict = {
-        "model": model or settings.OPENROUTER_MODEL,
+        "model": model or settings.OPENCODE_MODEL,
         "messages": messages,
         "stream": True,
-        "reasoning": {"effort": "none"},
-        **_openrouter_payload_overrides(extra_payload),
+        **_primary_payload_overrides(extra_payload),
     }
 
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
             async with client.stream(
                 "POST",
-                f"{settings.OPENROUTER_BASE_URL}/chat/completions",
-                headers=_build_headers(),
+                f"{settings.OPENCODE_BASE_URL}/chat/completions",
+                headers=_build_headers(session_id),
                 json=payload,
             ) as response:
                 if response.status_code == 429:
-                    logger.warning("OpenRouter streaming rate-limited (429); trying Gemini")
+                    logger.warning("OpenCode Go streaming rate-limited (429); trying Gemini")
                     fallback = await call_gemini_completion(
                         messages,
                         extra_payload=extra_payload,
@@ -285,7 +289,7 @@ async def stream_chat_completions(
                     return
                 if response.status_code != 200:
                     logger.error(
-                        "OpenRouter returned %s: %s",
+                        "OpenCode Go returned %s: %s",
                         response.status_code,
                         await response.aread(),
                     )
@@ -307,13 +311,13 @@ async def stream_chat_completions(
                     except (json.JSONDecodeError, IndexError, KeyError):
                         continue
     except httpx.ConnectTimeout:
-        logger.warning("OpenRouter connect timeout")
+        logger.warning("OpenCode Go connect timeout")
         yield "The AI service is taking too long to respond. Please try again."
     except httpx.ReadTimeout:
-        logger.warning("OpenRouter read timeout")
+        logger.warning("OpenCode Go read timeout")
         yield "\n\n_(Response was cut short due to a timeout.)_"
     except httpx.HTTPError as exc:
-        logger.error("OpenRouter HTTP error: %s", exc)
+        logger.error("OpenCode Go HTTP error: %s", exc)
         yield "Sorry, I couldn't reach the AI service. Please try again later."
 
 
@@ -326,28 +330,29 @@ async def call_chat_completion(
     model: str | None = None,
     extra_payload: dict | None = None,
     long_timeout: bool = False,
+    session_id: str | None = None,
 ) -> str | None:
     """Make a non-streaming chat completion request.
 
     Returns the assistant's response content, or None on failure.
     Set long_timeout=True for heavy prompts (e.g. organizing many lessons).
     """
-    if not settings.OPENROUTER_API_KEY:
-        logger.error("OPENROUTER_API_KEY not set")
+    if not settings.OPENCODE_GO_API_KEY:
+        logger.error("OPENCODE_GO_API_KEY not set")
         return None
 
-    used_model = model or settings.OPENROUTER_MODEL
-    openrouter_extra = _openrouter_payload_overrides(extra_payload)
+    used_model = model or settings.OPENCODE_MODEL
+    primary_extra = _primary_payload_overrides(extra_payload)
     payload: dict = {
         "model": used_model,
         "messages": messages,
         "stream": False,
-        **openrouter_extra,
+        **primary_extra,
     }
 
     timeout = _TIMEOUT_LONG if long_timeout else _TIMEOUT
     logger.info(
-        "OpenRouter request: model=%s, timeout=%.0fs, msg_chars=%d",
+        "OpenCode Go request: model=%s, timeout=%.0fs, msg_chars=%d",
         used_model,
         timeout.read,
         sum(len(m.get("content", "")) for m in messages),
@@ -356,24 +361,24 @@ async def call_chat_completion(
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(
-                f"{settings.OPENROUTER_BASE_URL}/chat/completions",
-                headers=_build_headers(),
+                f"{settings.OPENCODE_BASE_URL}/chat/completions",
+                headers=_build_headers(session_id),
                 json=payload,
             )
             if response.status_code == 429:
-                logger.warning("OpenRouter rate-limited (429) for model %s", used_model)
+                logger.warning("OpenCode Go rate-limited (429) for model %s", used_model)
                 fallback = await call_gemini_completion(
                     messages,
                     extra_payload=extra_payload,
                     long_timeout=long_timeout,
                 )
                 if fallback is not None:
-                    logger.info("Served completion from Gemini fallback after OpenRouter 429")
+                    logger.info("Served completion from Gemini fallback after OpenCode Go 429")
                     return fallback
                 return None
 
             if response.status_code != 200:
-                logger.error("OpenRouter HTTP %s: %s", response.status_code, response.text[:500])
+                logger.error("OpenCode Go HTTP %s: %s", response.status_code, response.text[:500])
                 return None
 
             data = response.json()
@@ -384,26 +389,29 @@ async def call_chat_completion(
                     if isinstance(data["error"], str)
                     else data["error"].get("message", str(data["error"]))
                 )
-                logger.error("OpenRouter error: %s", err_msg)
+                logger.error("OpenCode Go error: %s", err_msg)
                 return None
 
             choices = data.get("choices")
             if not choices:
-                logger.error("OpenRouter response missing 'choices': %s", json.dumps(data)[:500])
+                logger.error("OpenCode Go response missing 'choices': %s", json.dumps(data)[:500])
                 return None
 
-            content = choices[0]["message"]["content"]
-            logger.info("OpenRouter response: %d chars", len(content))
+            content = _normalize_message_content(choices[0]["message"].get("content"))
+            if not content:
+                logger.error("OpenCode Go response contained empty message content")
+                return None
+            logger.info("OpenCode Go response: %d chars", len(content))
             return content
 
     except httpx.TimeoutException:
-        logger.error("OpenRouter timeout after %.0fs for model %s", timeout.read, used_model)
+        logger.error("OpenCode Go timeout after %.0fs for model %s", timeout.read, used_model)
         return None
     except (json.JSONDecodeError, KeyError, IndexError) as exc:
-        logger.error("OpenRouter parse error: %s", exc)
+        logger.error("OpenCode Go parse error: %s", exc)
         return None
     except httpx.HTTPError as exc:
-        logger.error("OpenRouter HTTP error: %s", exc)
+        logger.error("OpenCode Go HTTP error: %s", exc)
         return None
 
 
@@ -415,6 +423,7 @@ async def stream_and_strip_think_blocks(
     *,
     model: str | None = None,
     extra_payload: dict | None = None,
+    session_id: str | None = None,
 ) -> AsyncGenerator[str, None]:
     """Stream completions with ``<think>...</think>`` blocks automatically removed.
 
@@ -424,7 +433,9 @@ async def stream_and_strip_think_blocks(
     in_think_block = False
     buffer = ""
 
-    async for chunk in stream_chat_completions(messages, model=model, extra_payload=extra_payload):
+    async for chunk in stream_chat_completions(
+        messages, model=model, extra_payload=extra_payload, session_id=session_id
+    ):
         buffer += chunk
 
         while buffer:

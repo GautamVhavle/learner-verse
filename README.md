@@ -66,7 +66,7 @@ Whether you are a self-learner turning playlists into study plans or a creator s
 | **Backend** | FastAPI, SQLAlchemy (async), Alembic, Pydantic v2 |
 | **Database** | PostgreSQL (Supabase in prod, any Postgres locally) |
 | **Auth** | Auth0 (JWT RS256) or `SINGLE_USER_MODE` for local dev |
-| **AI** | OpenRouter (primary) + Gemini fallback when rate-limited |
+| **AI** | OpenCode Go (primary) + Gemini fallback when rate-limited |
 | **Deployment** | Vercel (frontend), FastAPI Cloud (backend), Docker (self-host) |
 | **CI/CD** | GitHub Actions (lint, test, type-check, deploy) |
 
@@ -127,7 +127,7 @@ make setup   # copies sample.env files
 
 Edit `.env` and `frontend/.env` with your settings.
 
-> **Tip:** Set `SINGLE_USER_MODE=true` and `VITE_SINGLE_USER_MODE=true` to skip Auth0 setup entirely during local development. Set `GEMINI_API_KEY` for automatic fallback when OpenRouter is rate-limited.
+> **Tip:** Set `SINGLE_USER_MODE=true` and `VITE_SINGLE_USER_MODE=true` to skip Auth0 setup entirely during local development. Set `GEMINI_API_KEY` for automatic fallback when OpenCode Go is rate-limited.
 
 ### 2. Backend
 
@@ -162,7 +162,7 @@ For one trusted person. No Auth0 is required, but there is no login boundary, so
 
 ```bash
 ./scripts/self-host.sh setup single
-# Optionally add OPENROUTER_API_KEY or GEMINI_API_KEY to .env.single-user
+# Optionally add OPENCODE_GO_API_KEY or GEMINI_API_KEY to .env.single-user
 ./scripts/self-host.sh up single
 ```
 
@@ -244,9 +244,9 @@ To stop without deleting data: `./scripts/self-host.sh down multi`
 | `SINGLE_USER_MODE` | No | `true` to bypass auth (local dev). Default: `false` |
 | `AUTH0_DOMAIN` | Prod | Auth0 tenant domain |
 | `AUTH0_AUDIENCE` | Prod | Auth0 API identifier |
-| `OPENROUTER_API_KEY` | For AI | OpenRouter API key for quiz gen and LiVi |
-| `OPENROUTER_MODEL` | No | Model name (default: free Nemotron) |
-| `GEMINI_API_KEY` | No | Gemini fallback key (auto-fallback on 429) |
+| `OPENCODE_GO_API_KEY` | For AI | OpenCode Go API key for quiz generation and LiVi |
+| `OPENCODE_MODEL` | No | OpenCode Go model ID (default: `kimi-k3`) |
+| `GEMINI_API_KEY` | No | Gemini fallback key (automatic fallback on HTTP 429) |
 | `CORS_ORIGINS` | Yes | Comma-separated allowed origins |
 | `FRONTEND_URL` | Prod | Public frontend URL for OG tags and redirects |
 | `SENTRY_DSN` | No | Sentry error tracking DSN |
@@ -305,7 +305,7 @@ cd learner-verse
 ./scripts/self-host.sh up multi
 ```
 
-The application is served from one public origin (port `3000` by default); `/api`, `/uploads`, and `/mcp` are routed internally. PostgreSQL and the backend API are not published as host ports. AI features require an OpenRouter or Gemini key, and email delivery is not currently implemented.
+The application is served from one public origin (port `3000` by default); `/api`, `/uploads`, and `/mcp` are routed internally. PostgreSQL and the backend API are not published as host ports. AI features require an OpenCode Go or Gemini key, and email delivery is not currently implemented.
 
 See the [complete school self-hosting guide](docs/self-hosting.md) for TLS, Auth0 callback URLs, backups, upgrades, health checks, and the feature dependency matrix.
 

@@ -81,7 +81,7 @@ export default function PrivacyPage() {
                 management
               </li>
               <li>
-                <strong className="text-white/90">OpenRouter:</strong> AI-powered features (lesson
+                <strong className="text-white/90">OpenCode Go:</strong> AI-powered features (lesson
                 content is sent for quiz generation and AI chat)
               </li>
               <li>

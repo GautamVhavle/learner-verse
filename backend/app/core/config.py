@@ -92,9 +92,9 @@ class Settings(BaseSettings):
     SUPABASE_BUCKET: str = "thumbnails"
 
     # AI / LiVi Chat
-    OPENROUTER_API_KEY: str = ""
-    OPENROUTER_MODEL: str = "nvidia/nemotron-3-super-120b-a12b:free"
-    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
+    OPENCODE_GO_API_KEY: str = ""
+    OPENCODE_MODEL: str = "kimi-k3"
+    OPENCODE_BASE_URL: str = "https://opencode.ai/inference/go/openai/v1"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"

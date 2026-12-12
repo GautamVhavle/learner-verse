@@ -1,6 +1,6 @@
-"""Service for LiVi chat - streams AI responses via OpenRouter.
+"""Service for LiVi chat - streams AI responses via OpenCode Go.
 
-Handles conversation context loading, OpenRouter API streaming,
+Handles conversation context loading, OpenCode Go API streaming,
 and message persistence in a single async generator.
 """
 
@@ -10,7 +10,7 @@ from collections.abc import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.openrouter import stream_and_strip_think_blocks
+from app.core.ai_provider import stream_and_strip_think_blocks
 from app.repositories.chat_repo import ChatRepository
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ MAX_CONTEXT_MESSAGES = 50
 
 
 class ChatService:
-    """Orchestrates chat streaming between the user and OpenRouter."""
+    """Orchestrates chat streaming between the user and OpenCode Go."""
 
     def __init__(self, db: AsyncSession):
         self.repo = ChatRepository(db)
@@ -90,7 +90,7 @@ class ChatService:
     ) -> AsyncGenerator[str, None]:
         """Save user message, stream AI response, save assistant message.
 
-        Yields text chunks as they arrive from OpenRouter.
+        Yields text chunks as they arrive from OpenCode Go.
         """
         thread = await self.repo.get_thread(thread_id, user_id)
         if not thread:
@@ -110,9 +110,9 @@ class ChatService:
         for msg in history:
             messages.append({"role": msg.role, "content": msg.content})
 
-        # Stream from OpenRouter, stripping <think>...</think> blocks
+        # Stream from OpenCode Go, stripping <think>...</think> blocks
         full_response = ""
-        async for chunk in stream_and_strip_think_blocks(messages):
+        async for chunk in stream_and_strip_think_blocks(messages, session_id=str(thread_id)):
             full_response += chunk
             yield chunk
 
@@ -187,6 +187,7 @@ class InlineChatService:
         history: list[dict],
         context_type: str,
         context_data: dict,
+        session_id: str | None = None,
     ) -> AsyncGenerator[str, None]:
         """Stream an inline contextual AI response. No persistence."""
         system_content = self._build_system_prompt(context_type, context_data)
@@ -196,5 +197,5 @@ class InlineChatService:
             messages.append({"role": msg["role"], "content": msg["content"]})
         messages.append({"role": "user", "content": user_message})
 
-        async for chunk in stream_and_strip_think_blocks(messages):
+        async for chunk in stream_and_strip_think_blocks(messages, session_id=session_id):
             yield chunk

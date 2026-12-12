@@ -9,9 +9,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_current_user
+from app.core.ai_provider import call_chat_completion, extract_json_from_response
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.openrouter import call_chat_completion, extract_json_from_response
 from app.models.course import Course
 from app.models.lesson import Lesson
 from app.models.section import Section
@@ -244,7 +244,7 @@ async def generate_quiz_with_ai(
     ai_generate_limiter.check(str(user.id))
     await _verify_lesson_owner(db, lesson_id, user.id)
 
-    if not settings.OPENROUTER_API_KEY:
+    if not settings.OPENCODE_GO_API_KEY:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="AI service is not configured.",

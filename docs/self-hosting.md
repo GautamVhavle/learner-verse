@@ -18,7 +18,7 @@ Some features necessarily need services outside the Compose stack:
 |---|---|
 | Multiple user accounts | Auth0 tenant and outbound HTTPS access to it |
 | YouTube metadata, playlists, and playback | Outbound HTTPS access to YouTube |
-| LiVi and AI quiz generation | OpenRouter or Gemini API key and outbound HTTPS |
+| LiVi and AI quiz generation | OpenCode Go or Gemini API key and outbound HTTPS |
 | Optional Supabase media storage | Supabase URL and service key; leave both empty for local storage |
 | Email delivery | Not implemented in the current application |
 | Generated-video production/render pipeline | Experimental and not supported by the self-host Compose stack |
@@ -78,7 +78,7 @@ Set `APP_BIND_ADDRESS=0.0.0.0` only for a trusted LAN-only HTTP deployment. For 
 
 ### 4. Configure optional features
 
-Set `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, or both to enable LiVi and AI-generated quizzes. If neither is set, the rest of the LMS remains usable and preflight reports a warning.
+Set `OPENCODE_GO_API_KEY`, `GEMINI_API_KEY`, or both to enable LiVi and AI-generated quizzes. If neither is set, the rest of the LMS remains usable and preflight reports a warning.
 
 Leave `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` empty to store uploads in the local Docker volume. If one is set, both must be set.
 
